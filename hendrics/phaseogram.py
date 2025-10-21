@@ -370,47 +370,6 @@ class BasePhaseogram(object):
         self.profile.set_ydata(prof)
         self.proftext.set_text(get_H_label(ph, prof))
 
-    def zoom_in(self, event):
-        for s in self.sliders:
-            valinit = s.val
-            valrange = s.valmax - s.valmin
-            valmin = valinit - valrange / 4
-            if s.hardvalmin is not None:
-                valmin = max(s.hardvalmin, valmin)
-            valmax = valinit + valrange / 4
-            if s.hardvalmax is not None:
-                valmax = min(s.hardvalmax, valmax)
-            label = s.label.get_text()
-            ax = s.ax
-            ax.clear()
-
-            s.__init__(
-                ax,
-                label,
-                valmin=valmin,
-                valmax=valmax,
-                valinit=valinit,
-                hardvalmax=s.hardvalmax,
-                hardvalmin=s.hardvalmin,
-            )
-            ax.text(
-                0,
-                0,
-                str(valmin),
-                transform=ax.transAxes,
-                horizontalalignment="left",
-                color="white",
-            )
-            ax.text(
-                1,
-                0,
-                str(valmax),
-                transform=ax.transAxes,
-                horizontalalignment="right",
-                color="white",
-            )
-            s.on_changed(self.update)
-
     def zoom_out(self, event):
         for s in self.sliders:
             valinit = s.val
