@@ -702,41 +702,6 @@ class InteractivePhaseogram(BasePhaseogram):
 
 
 class BinaryPhaseogram(BasePhaseogram):
-    def __init__(self, *args, **kwargs):
-        """Init BinaryPhaseogram class.
-
-        Parameters
-        ----------
-        ev_times : array-like
-            Event times
-        freq : float
-            Frequency of pulsation
-
-        Other parameters
-        ----------------
-        orbital_period : float
-            orbital period in seconds
-        asini : float
-            projected semi-major axis in light-sec
-        T0 : float
-            passage through the ascending node, in seconds.
-        **kwargs : keyword args
-            additional arguments to pass to `BasePhaseogram`
-        """
-        self.orbital_period = None
-        self.asini = 0
-        self.t0 = None
-
-        if "orbital_period" in kwargs:
-            self.orbital_period = kwargs["orbital_period"]
-            kwargs.pop("orbital_period")
-        if "asini" in kwargs:
-            self.asini = kwargs["asini"]
-            kwargs.pop("asini")
-        if "t0" in kwargs:
-            self.t0 = kwargs["t0"]
-            kwargs.pop("t0")
-        BasePhaseogram.__init__(self, *args, **kwargs)
 
     def _construct_widgets(self):
         self.dperiod = 0
@@ -851,9 +816,6 @@ class BinaryPhaseogram(BasePhaseogram):
         print("------------------------")
         print(self.timing_model_string)
         print("------------------------")
-
-    def quit(self, event):
-        plt.close(self.fig)
 
     def get_values(self):
         return self.orbital_period, self.asini, self.t0
