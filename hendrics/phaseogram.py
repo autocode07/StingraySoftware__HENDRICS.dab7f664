@@ -702,6 +702,9 @@ class InteractivePhaseogram(BasePhaseogram):
 
 
 class BinaryPhaseogram(BasePhaseogram):
+
+    def _read_sliders(self):
+        return self.speriod.val, self.sasini.val, self.st0.val
     def __init__(self, *args, **kwargs):
         """Init BinaryPhaseogram class.
 
@@ -737,6 +740,31 @@ class BinaryPhaseogram(BasePhaseogram):
             self.t0 = kwargs["t0"]
             kwargs.pop("t0")
         BasePhaseogram.__init__(self, *args, **kwargs)
+
+    def quit(self, event):
+        plt.close(self.fig)
+
+    def _line_delay_fun(self, times):
+        orbital_period, asini, t0 = self._read_sliders()
+
+        new_values = asini * np.sin(2 * np.pi * (times - t0) / orbital_period)
+        old_values = self.asini * np.sin(
+            2 * np.pi * (times - self.t0) / (self.orbital_period)
+        )
+        return (new_values - old_values) * self.freq
+
+    def _delay_fun(self, times):
+        if self.t0 is None:
+            self.t0 = self.pepoch
+        if self.orbital_period is None:
+            self.orbital_period = self.ev_times[-1] - self.ev_times[0]
+
+        return self.asini * np.sin(
+            2 * np.pi * (times - self.t0) / self.orbital_period
+        )
+
+    def get_values(self):
+        return self.orbital_period, self.asini, self.t0
 
     def _construct_widgets(self):
         self.dperiod = 0
@@ -786,28 +814,6 @@ class BinaryPhaseogram(BasePhaseogram):
         self._set_lines()
         self.fig.canvas.draw_idle()
 
-    def _read_sliders(self):
-        return self.speriod.val, self.sasini.val, self.st0.val
-
-    def _line_delay_fun(self, times):
-        orbital_period, asini, t0 = self._read_sliders()
-
-        new_values = asini * np.sin(2 * np.pi * (times - t0) / orbital_period)
-        old_values = self.asini * np.sin(
-            2 * np.pi * (times - self.t0) / (self.orbital_period)
-        )
-        return (new_values - old_values) * self.freq
-
-    def _delay_fun(self, times):
-        if self.t0 is None:
-            self.t0 = self.pepoch
-        if self.orbital_period is None:
-            self.orbital_period = self.ev_times[-1] - self.ev_times[0]
-
-        return self.asini * np.sin(
-            2 * np.pi * (times - self.t0) / self.orbital_period
-        )
-
     def recalculate(self, event):
         self.orbital_period, self.asini, self.t0 = self._read_sliders()
 
@@ -851,12 +857,6 @@ class BinaryPhaseogram(BasePhaseogram):
         print("------------------------")
         print(self.timing_model_string)
         print("------------------------")
-
-    def quit(self, event):
-        plt.close(self.fig)
-
-    def get_values(self):
-        return self.orbital_period, self.asini, self.t0
 
 
 def run_interactive_phaseogram(
