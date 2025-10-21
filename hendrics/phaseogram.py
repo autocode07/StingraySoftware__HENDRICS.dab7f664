@@ -701,7 +701,7 @@ class InteractivePhaseogram(BasePhaseogram):
         return self.freq, self.fdot, self.fddot
 
 
-class BinaryPhaseogram(BasePhaseogram):
+class BinaryPhaseogram():
     def __init__(self, *args, **kwargs):
         """Init BinaryPhaseogram class.
 
